@@ -1,0 +1,70 @@
+name: Release
+
+# Push a tag vX.Y.Z: sets the plugin version, attaches imageClipPhash.zip to a GitHub
+# release, and updates this plugin's entry in the shared plugin source
+# https://surging9143.codeberg.page/index.yml (repo codeberg.org/surging9143/pages).
+on:
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set version
+        id: ver
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          sed -i "s/^version: .*/version: $VERSION/" imageClipPhash.yml
+          sed -i "s/^version = .*/version = \"$VERSION\"/" pyproject.toml
+
+      - name: Test
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install pytest pillow
+          pytest -q
+
+      - name: Commit version bump
+        run: |
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git add imageClipPhash.yml pyproject.toml
+          git diff --staged --quiet || git commit -m "chore(release): bump version to ${{ steps.ver.outputs.version }}"
+          git push origin HEAD:main
+
+      - name: Build
+        run: python build.py dist
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete "$GITHUB_REF_NAME" --yes 2>/dev/null || true
+          gh release create "$GITHUB_REF_NAME" dist/imageClipPhash.zip --title "$GITHUB_REF_NAME" --generate-notes
+
+      - name: Update plugin source
+        env:
+          CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+          URL: https://github.com/evolite/stash-image-clip-phash/releases/download/${{ github.ref_name }}/imageClipPhash.zip
+        run: |
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config --global user.name "github-actions[bot]"
+          git clone "https://surging9143:${CODEBERG_TOKEN}@codeberg.org/surging9143/pages.git" /tmp/pages
+          python3 .github/update_pages.py dist/index.yml "$URL" /tmp/pages/index.yml
+          cd /tmp/pages
+          git add index.yml
+          git diff --staged --quiet || git commit -m "Update imageClipPhash to v${{ steps.ver.outputs.version }}"
+          git push

@@ -25,7 +25,7 @@ Checked against the phashes Stash itself generated for scenes, it gives **identi
 2. Add this source URL:
 
    ```
-   https://evolite.github.io/stash-image-clip-phash/index.yml
+   https://surging9143.codeberg.page/index.yml
    ```
 
 3. Install **Image Clip Phash**.
