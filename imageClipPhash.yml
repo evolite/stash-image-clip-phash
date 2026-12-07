@@ -4,7 +4,7 @@ description: >-
   Stash's Generate task skips. Afterwards the image list's "Duplicated: phash" and
   "phash distance" filters work for clips too.
 version: 0.1.0
-url: https://github.com/evolite/stash-clip-phash
+url: https://github.com/evolite/stash-image-clip-phash
 exec:
   - python3
   - "{pluginDir}/clip_phash.py"

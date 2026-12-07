@@ -21,7 +21,16 @@ Checked against the phashes Stash itself generated for scenes, it gives **identi
 
 ## Install
 
-Copy `clip_phash.py`, `videophash.py`, `stash.py` and `imageClipPhash.yml` into a folder in your Stash plugins directory, for example `plugins/imageClipPhash/`. Then use **Settings → Plugins → Reload plugins**.
+1. In Stash, open **Settings → Plugins → Available Plugins → Add Source**.
+2. Add this source URL:
+
+   ```
+   https://evolite.github.io/stash-image-clip-phash/index.yml
+   ```
+
+3. Install **Image Clip Phash**.
+
+Or install by hand: copy `clip_phash.py`, `videophash.py`, `stash.py` and `imageClipPhash.yml` into a folder in your plugins directory, for example `plugins/imageClipPhash/`. Then use **Reload plugins**.
 
 It needs only what the official Stash Docker image already has: `python3` and `ffmpeg`. It has no pip dependencies.
 

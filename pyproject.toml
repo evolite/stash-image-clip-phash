@@ -1,5 +1,5 @@
 [project]
-name = "stash-clip-phash"
+name = "stash-image-clip-phash"
 version = "0.1.0"
 description = "Stash plugin: Stash's video phash for image clips"
 requires-python = ">=3.10"
