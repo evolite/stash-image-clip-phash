@@ -1,0 +1,33 @@
+name: Image Clip Phash
+description: >-
+  Generates Stash's own video phash for image clips (videos stored as images), which
+  Stash's Generate task skips. Afterwards the image list's "Duplicated: phash" and
+  "phash distance" filters work for clips too.
+version: 0.1.0
+url: https://github.com/evolite/stash-clip-phash
+exec:
+  - python3
+  - "{pluginDir}/clip_phash.py"
+interface: raw
+
+tasks:
+  - name: Generate image clip phashes
+    description: Hash every image clip that has no phash yet. Safe to stop and run again.
+    defaultArgs:
+      mode: generate
+
+hooks:
+  - name: Hash new image clips
+    description: Generate the phash for each newly scanned image clip.
+    triggeredBy:
+      - Image.Create.Post
+
+settings:
+  skipNewImages:
+    displayName: Don't hash new image clips
+    description: Turn off hashing image clips automatically when they are scanned.
+    type: BOOLEAN
+  workers:
+    displayName: Parallel jobs
+    description: Clips hashed at the same time. Default is half the CPU cores.
+    type: NUMBER
